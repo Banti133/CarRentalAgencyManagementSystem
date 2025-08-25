@@ -53,21 +53,53 @@ namespace CarRentalAgencyManagementSystem.Controllers
         }
 
         // POST: Payments/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("PaymentId,RentalId,Amount,PaymentDate,PaymentMethod")] Payment payment)
+        
+        public async Task<IActionResult> Create([Bind("PaymentId,RentalId,Amount,PaymentDate,PaymentMethod,PaymentStatus")] Payment payment)
         {
             if (ModelState.IsValid)
             {
+                var rental = await _context.Rentals.FindAsync(payment.RentalId);
+                if (rental == null)
+                {
+                    ModelState.AddModelError("RentalId", "Invalid Rental selected.");
+                    ViewData["RentalId"] = new SelectList(_context.Rentals, "RentalId", "RentalId", payment.RentalId);
+                    return View(payment);
+                }
+
+                // ✅ Check if amount matches rental cost
+                if (payment.Amount == rental.TotalCosts)
+                {
+                    payment.PaymentStatus = "Paid";   // final status
+                    rental.Status = "Paid";           // rental also marked as paid
+                }
+                else if(rental.Status == "Booked")
+                {
+                    payment.PaymentStatus = "Paid";   // final status
+                    
+                }
+                else
+                {
+                    payment.PaymentStatus = "Failed";
+                    rental.Status = "PaymentFailed";
+                }
+
+                // Always set PaymentDate automatically
+                payment.PaymentDate = DateTime.Now;
+
                 _context.Add(payment);
-                await _context.SaveChangesAsync();
+                _context.Update(rental);
+
+                await _context.SaveChangesAsync();   // ✅ only one save
+
                 return RedirectToAction(nameof(Index));
             }
+
             ViewData["RentalId"] = new SelectList(_context.Rentals, "RentalId", "RentalId", payment.RentalId);
             return View(payment);
         }
+
 
         // GET: Payments/Edit/5
         public async Task<IActionResult> Edit(int? id)
@@ -87,11 +119,9 @@ namespace CarRentalAgencyManagementSystem.Controllers
         }
 
         // POST: Payments/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("PaymentId,RentalId,Amount,PaymentDate,PaymentMethod")] Payment payment)
+        public async Task<IActionResult> Edit(int id, [Bind("PaymentId,RentalId,Amount,PaymentDate,PaymentMethod,PaymentStatus")] Payment payment)
         {
             if (id != payment.PaymentId)
             {

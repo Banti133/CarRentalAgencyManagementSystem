@@ -102,6 +102,9 @@ namespace CarRentalAgencyManagementSystem.Migrations
                     b.Property<string>("PaymentMethod")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("PaymentStatus")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("RentalId")
                         .HasColumnType("int");
 

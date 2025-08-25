@@ -2,7 +2,77 @@
     ViewData["Title"] = "Home Page";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<!-- Add background color using Bootstrap class or inline style -->
+<div style="background-color: #f0f8ff; min-height: 100vh; padding: 20px;">
+    <div class="text-center">
+        <h1 class="display-4">Welcome To Our</h1>
+        <h2><b>CAR RENTAL MANAGEMENT SITE</b></h2>
+        <p>
+            Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.
+        </p>
+    </div>
+
+    <hr />
+
+    <div class="container mt-4">
+        <div class="row text-center">
+            <!-- Cars -->
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-sm bg-light">
+                    <div class="card-body">
+                        <h4 class="card-title">Cars</h4>
+                        <p class="card-text">Manage vehicle inventory</p>
+                        <a class="btn btn-primary" asp-controller="Cars" asp-action="Index">Go to Cars</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customers -->
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-sm bg-light">
+                    <div class="card-body">
+                        <h4 class="card-title">Customers</h4>
+                        <p class="card-text">Manage customer details</p>
+                        <a class="btn btn-success" asp-controller="Customers" asp-action="Index">Go to Customers</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rentals -->
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-sm bg-light">
+                    <div class="card-body">
+                        <h4 class="card-title">Rentals</h4>
+                        <p class="card-text">Book, check-in & check-out</p>
+                        <a class="btn btn-warning" asp-controller="Rentals" asp-action="Index">Go to Rentals</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payments -->
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-sm bg-light">
+                    <div class="card-body">
+                        <h4 class="card-title">Payments</h4>
+                        <p class="card-text">Process and verify payments</p>
+                        <a class="btn btn-danger" asp-controller="Payments" asp-action="Index">Go to Payments</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Reports -->
+            <div class="row justify-content-center mt-3">
+            <div class="col-md-4  mb-3">
+                <div class="card shadow-sm bg-light text-center">
+                    <div class="card-body">
+                        <h4 class="card-title">Reports</h4>
+                        <p class="card-text">Analytics & Insights</p>
+                        <a class="btn btn-info mt-2" asp-controller="Reports" asp-action="RentalReport">Rental Report</a>
+                        <a class="btn btn-info mt-2" asp-controller="Reports" asp-action="RevenueReport">Revenue</a>
+                        <a class="btn btn-info mt-2" asp-controller="Reports" asp-action="CustomerInsights">Customers</a>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
 </div>
