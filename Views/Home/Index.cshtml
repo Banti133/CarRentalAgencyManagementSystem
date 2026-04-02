@@ -1,78 +1,190 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model CarRentalAgencyManagementSystem.Models.HomeDashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
 }
 
-<!-- Add background color using Bootstrap class or inline style -->
-<div style="background-color: #f0f8ff; min-height: 100vh; padding: 20px;">
-    <div class="text-center">
-        <h1 class="display-4">Welcome To Our</h1>
-        <h2><b>CAR RENTAL MANAGEMENT SITE</b></h2>
-        <p>
-            Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.
-        </p>
-    </div>
-
-    <hr />
-
-    <div class="container mt-4">
-        <div class="row text-center">
-            <!-- Cars -->
-            <div class="col-md-3 mb-3">
-                <div class="card shadow-sm bg-light">
-                    <div class="card-body">
-                        <h4 class="card-title">Cars</h4>
-                        <p class="card-text">Manage vehicle inventory</p>
-                        <a class="btn btn-primary" asp-controller="Cars" asp-action="Index">Go to Cars</a>
-                    </div>
+<section class="hero-section home-hero">
+    <div class="hero-orb hero-orb-one"></div>
+    <div class="hero-orb hero-orb-two"></div>
+    <div class="container">
+        <div class="hero-grid">
+            <div class="hero-copy" data-animate="hero-copy">
+                <span class="eyebrow-pill">
+                    <i class="fas fa-bolt"></i>
+                    Premium fleet operations
+                </span>
+                <h1>Run your rental business with a sharper, faster dashboard.</h1>
+                <p>
+                    Track inventory, customers, bookings, payments, and reports from one polished control room built
+                    for daily operations.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-brand btn-lg" asp-controller="Rentals" asp-action="Index">
+                        Open Rentals
+                    </a>
+                    <a class="btn btn-ghost btn-lg" asp-controller="Reports" asp-action="RevenueReport">
+                        View Revenue
+                    </a>
+                </div>
+                <div class="hero-metrics" data-animate-group="stagger">
+                    <article class="metric-card">
+                        <span class="metric-label">Control</span>
+                        <strong>Fleet visibility</strong>
+                        <p>See vehicles, bookings, and payment flow at a glance.</p>
+                    </article>
+                    <article class="metric-card">
+                        <span class="metric-label">Speed</span>
+                        <strong>Smoother handoffs</strong>
+                        <p>Jump from customer lookup to rental actions without friction.</p>
+                    </article>
+                    <article class="metric-card">
+                        <span class="metric-label">Insights</span>
+                        <strong>Reports that matter</strong>
+                        <p>Keep revenue, demand, and customer activity close to the surface.</p>
+                    </article>
                 </div>
             </div>
 
-            <!-- Customers -->
-            <div class="col-md-3 mb-3">
-                <div class="card shadow-sm bg-light">
-                    <div class="card-body">
-                        <h4 class="card-title">Customers</h4>
-                        <p class="card-text">Manage customer details</p>
-                        <a class="btn btn-success" asp-controller="Customers" asp-action="Index">Go to Customers</a>
+            <div class="hero-panel" data-animate="hero-panel">
+                <div class="operations-panel glass-card">
+                    <div class="panel-topline">
+                        <span>Live operations board</span>
+                        <span class="status-dot">
+                            <i></i>
+                            Active
+                        </span>
                     </div>
-                </div>
-            </div>
 
-            <!-- Rentals -->
-            <div class="col-md-3 mb-3">
-                <div class="card shadow-sm bg-light">
-                    <div class="card-body">
-                        <h4 class="card-title">Rentals</h4>
-                        <p class="card-text">Book, check-in & check-out</p>
-                        <a class="btn btn-warning" asp-controller="Rentals" asp-action="Index">Go to Rentals</a>
+                    <div class="ops-stat-grid">
+                        <article class="ops-stat">
+                            <span>Fleet</span>
+                            <strong>@Model.TotalCars</strong>
+                            <small>@Model.AvailableCars available now</small>
+                        </article>
+                        <article class="ops-stat">
+                            <span>Rentals</span>
+                            <strong>@Model.ActiveRentals</strong>
+                            <small>active or booked rentals</small>
+                        </article>
+                        <article class="ops-stat">
+                            <span>Payments</span>
+                            <strong>@Model.PaidPaymentsThisMonth</strong>
+                            <small>paid this month</small>
+                        </article>
+                        <article class="ops-stat">
+                            <span>Reports</span>
+                            <strong>@Model.ReportsReady</strong>
+                            <small>live summary views</small>
+                        </article>
                     </div>
-                </div>
-            </div>
 
-            <!-- Payments -->
-            <div class="col-md-3 mb-3">
-                <div class="card shadow-sm bg-light">
-                    <div class="card-body">
-                        <h4 class="card-title">Payments</h4>
-                        <p class="card-text">Process and verify payments</p>
-                        <a class="btn btn-danger" asp-controller="Payments" asp-action="Index">Go to Payments</a>
+                    <div class="timeline-card">
+                        <div class="timeline-head">
+                            <h2>Upcoming rentals</h2>
+                            <span>@DateTime.Now.ToString("MMMM yyyy") operations</span>
+                        </div>
+                        <div class="timeline-list">
+                            @if (Model.UpcomingRentals.Any())
+                            {
+                                @foreach (var rental in Model.UpcomingRentals)
+                                {
+                                    <div class="timeline-item">
+                                        <span class="timeline-time">@rental.TimeLabel</span>
+                                        <div>
+                                            <strong>@rental.Title</strong>
+                                            <p>@rental.Description</p>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="timeline-item">
+                                    <span class="timeline-time">Live</span>
+                                    <div>
+                                        <strong>No rentals scheduled yet</strong>
+                                        <p>Create a booking to start populating the operations feed.</p>
+                                    </div>
+                                </div>
+                            }
+                        </div>
                     </div>
                 </div>
-            </div>
-            <!-- Reports -->
-            <div class="row justify-content-center mt-3">
-            <div class="col-md-4  mb-3">
-                <div class="card shadow-sm bg-light text-center">
-                    <div class="card-body">
-                        <h4 class="card-title">Reports</h4>
-                        <p class="card-text">Analytics & Insights</p>
-                        <a class="btn btn-info mt-2" asp-controller="Reports" asp-action="RentalReport">Rental Report</a>
-                        <a class="btn btn-info mt-2" asp-controller="Reports" asp-action="RevenueReport">Revenue</a>
-                        <a class="btn btn-info mt-2" asp-controller="Reports" asp-action="CustomerInsights">Customers</a>
-                    </div>
-                </div>
-            </div>
             </div>
         </div>
     </div>
-</div>
+</section>
+
+<section class="home-section home-section-tight">
+    <div class="container">
+        <div class="section-heading" data-animate="section-heading">
+            <span class="section-kicker">Workspace</span>
+            <h2>Move through the business from one clean hub.</h2>
+            <p>
+                Each area is one click away, with a card system designed to feel more like a product dashboard and less
+                like a default admin template.
+            </p>
+        </div>
+
+        <div class="feature-grid" data-animate-group="stagger">
+                    <article class="feature-card glass-card feature-card-accent">
+                <div class="feature-icon"><i class="fas fa-car-side"></i></div>
+                <h3>Fleet Management</h3>
+                <p>Manage @Model.TotalCars vehicles, availability, daily rates, and service-readiness from one place.</p>
+                <a class="feature-link" asp-controller="Car" asp-action="Index">Open fleet</a>
+            </article>
+
+            <article class="feature-card glass-card">
+                <div class="feature-icon"><i class="fas fa-users"></i></div>
+                <h3>Customers</h3>
+                <p>Keep @Model.TotalCustomers customer profiles organized so reservations and history stay easy to reach.</p>
+                <a class="feature-link" asp-controller="Customers" asp-action="Index">Open customers</a>
+            </article>
+
+            <article class="feature-card glass-card">
+                <div class="feature-icon"><i class="fas fa-calendar-check"></i></div>
+                <h3>Rentals</h3>
+                <p>Handle @Model.ActiveRentals active bookings with less clutter and better operational focus.</p>
+                <a class="feature-link" asp-controller="Rentals" asp-action="Index">Open rentals</a>
+            </article>
+
+            <article class="feature-card glass-card">
+                <div class="feature-icon"><i class="fas fa-credit-card"></i></div>
+                <h3>Payments</h3>
+                <p>Track @Model.PaidPaymentsThisMonth completed payments this month without disconnected screens.</p>
+                <a class="feature-link" asp-controller="Payments" asp-action="Index">Open payments</a>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="home-section reports-section">
+    <div class="container">
+        <div class="reports-shell glass-card" data-animate="report-shell">
+            <div class="reports-copy">
+                <span class="section-kicker">Reports</span>
+                <h2>Put insights on the front page, not behind extra clicks.</h2>
+                <p>
+                    Revenue this month is currently <strong>@Model.RevenueThisMonth.ToString("C")</strong>, with report
+                    shortcuts surfaced here so the dashboard feels operational and analytical at the same time.
+                </p>
+            </div>
+
+            <div class="reports-actions" data-animate-group="stagger">
+                <a class="report-link" asp-controller="Reports" asp-action="RentalReport">
+                    <span>Rental Report</span>
+                    <i class="fas fa-arrow-up-right-from-square"></i>
+                </a>
+                <a class="report-link" asp-controller="Reports" asp-action="RevenueReport">
+                    <span>Revenue Report</span>
+                    <i class="fas fa-arrow-up-right-from-square"></i>
+                </a>
+                <a class="report-link" asp-controller="Reports" asp-action="CustomerInsights">
+                    <span>Customer Insights</span>
+                    <i class="fas fa-arrow-up-right-from-square"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>

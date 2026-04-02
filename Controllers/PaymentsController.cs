@@ -4,26 +4,27 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using CarRentalAgencyManagementSystem.Data;
 using CarRentalAgencyManagementSystem.Models;
+using CarRentalAgencyManagementSystem.Repositories;
 
 namespace CarRentalAgencyManagementSystem.Controllers
 {
     public class PaymentsController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IPayment _paymentRepo;
+        private readonly IRental _rentalRepo;
 
-        public PaymentsController(ApplicationDbContext context)
+        public PaymentsController(IPayment paymentRepo, IRental rentalRepo)
         {
-            _context = context;
+            _paymentRepo = paymentRepo;
+            _rentalRepo = rentalRepo;
         }
 
         // GET: Payments
         public async Task<IActionResult> Index()
         {
-            var applicationDbContext = _context.Payments.Include(p => p.Rental);
-            return View(await applicationDbContext.ToListAsync());
+            var payments = await _paymentRepo.GetAllWithIncludesAsync();
+            return View(payments);
         }
 
         // GET: Payments/Details/5
@@ -34,9 +35,7 @@ namespace CarRentalAgencyManagementSystem.Controllers
                 return NotFound();
             }
 
-            var payment = await _context.Payments
-                .Include(p => p.Rental)
-                .FirstOrDefaultAsync(m => m.PaymentId == id);
+            var payment = await _paymentRepo.GetByIdWithIncludesAsync(id.Value);
             if (payment == null)
             {
                 return NotFound();
@@ -46,38 +45,38 @@ namespace CarRentalAgencyManagementSystem.Controllers
         }
 
         // GET: Payments/Create
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            ViewData["RentalId"] = new SelectList(_context.Rentals, "RentalId", "RentalId");
+            var rentals = await _rentalRepo.GetAllRentals();
+            ViewData["RentalId"] = new SelectList(rentals, "RentalId", "RentalId");
             return View();
         }
 
         // POST: Payments/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        
         public async Task<IActionResult> Create([Bind("PaymentId,RentalId,Amount,PaymentDate,PaymentMethod,PaymentStatus")] Payment payment)
         {
             if (ModelState.IsValid)
             {
-                var rental = await _context.Rentals.FindAsync(payment.RentalId);
+                var rental = await _rentalRepo.GetRentalById(payment.RentalId);
                 if (rental == null)
                 {
                     ModelState.AddModelError("RentalId", "Invalid Rental selected.");
-                    ViewData["RentalId"] = new SelectList(_context.Rentals, "RentalId", "RentalId", payment.RentalId);
+                    var rentals = await _rentalRepo.GetAllRentals();
+                    ViewData["RentalId"] = new SelectList(rentals, "RentalId", "RentalId", payment.RentalId);
                     return View(payment);
                 }
 
-                // ✅ Check if amount matches rental cost
+                // Check if amount matches rental cost
                 if (payment.Amount == rental.TotalCosts)
                 {
-                    payment.PaymentStatus = "Paid";   // final status
-                    rental.Status = "Paid";           // rental also marked as paid
+                    payment.PaymentStatus = "Paid";
+                    rental.Status = "Paid";
                 }
-                else if(rental.Status == "Booked")
+                else if (rental.Status == "Booked")
                 {
-                    payment.PaymentStatus = "Paid";   // final status
-                    
+                    payment.PaymentStatus = "Paid";
                 }
                 else
                 {
@@ -85,21 +84,18 @@ namespace CarRentalAgencyManagementSystem.Controllers
                     rental.Status = "PaymentFailed";
                 }
 
-                // Always set PaymentDate automatically
                 payment.PaymentDate = DateTime.Now;
 
-                _context.Add(payment);
-                _context.Update(rental);
-
-                await _context.SaveChangesAsync();   // ✅ only one save
+                await _paymentRepo.AddPayment(payment);
+                await _rentalRepo.UpdateRental(rental.RentalId, rental);
 
                 return RedirectToAction(nameof(Index));
             }
 
-            ViewData["RentalId"] = new SelectList(_context.Rentals, "RentalId", "RentalId", payment.RentalId);
+            var allRentals = await _rentalRepo.GetAllRentals();
+            ViewData["RentalId"] = new SelectList(allRentals, "RentalId", "RentalId", payment.RentalId);
             return View(payment);
         }
-
 
         // GET: Payments/Edit/5
         public async Task<IActionResult> Edit(int? id)
@@ -109,12 +105,13 @@ namespace CarRentalAgencyManagementSystem.Controllers
                 return NotFound();
             }
 
-            var payment = await _context.Payments.FindAsync(id);
+            var payment = await _paymentRepo.GetByIdWithIncludesAsync(id.Value);
             if (payment == null)
             {
                 return NotFound();
             }
-            ViewData["RentalId"] = new SelectList(_context.Rentals, "RentalId", "RentalId", payment.RentalId);
+            var rentals = await _rentalRepo.GetAllRentals();
+            ViewData["RentalId"] = new SelectList(rentals, "RentalId", "RentalId", payment.RentalId);
             return View(payment);
         }
 
@@ -130,25 +127,11 @@ namespace CarRentalAgencyManagementSystem.Controllers
 
             if (ModelState.IsValid)
             {
-                try
-                {
-                    _context.Update(payment);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!PaymentExists(payment.PaymentId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
+                await _paymentRepo.UpdatePayment(id, payment);
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["RentalId"] = new SelectList(_context.Rentals, "RentalId", "RentalId", payment.RentalId);
+            var rentals = await _rentalRepo.GetAllRentals();
+            ViewData["RentalId"] = new SelectList(rentals, "RentalId", "RentalId", payment.RentalId);
             return View(payment);
         }
 
@@ -160,9 +143,7 @@ namespace CarRentalAgencyManagementSystem.Controllers
                 return NotFound();
             }
 
-            var payment = await _context.Payments
-                .Include(p => p.Rental)
-                .FirstOrDefaultAsync(m => m.PaymentId == id);
+            var payment = await _paymentRepo.GetByIdWithIncludesAsync(id.Value);
             if (payment == null)
             {
                 return NotFound();
@@ -176,19 +157,8 @@ namespace CarRentalAgencyManagementSystem.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var payment = await _context.Payments.FindAsync(id);
-            if (payment != null)
-            {
-                _context.Payments.Remove(payment);
-            }
-
-            await _context.SaveChangesAsync();
+            await _paymentRepo.DeletePayment(id);
             return RedirectToAction(nameof(Index));
-        }
-
-        private bool PaymentExists(int id)
-        {
-            return _context.Payments.Any(e => e.PaymentId == id);
         }
     }
 }

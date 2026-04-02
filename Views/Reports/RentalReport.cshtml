@@ -1,33 +1,54 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
-}
 @model IEnumerable<CarRentalAgencyManagementSystem.Models.Rental>
 
-<h2>Rental Report</h2>
-<table class="table table-bordered">
-    <thead>
-        <tr>
-            <th>Rental ID</th>
-            <th>Car</th>
-            <th>Customer</th>
-            <th>Start</th>
-            <th>End</th>
-            <th>Total Cost</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var rental in Model)
-        {
-            <tr>
-                <td>@rental.RentalId</td>
-                <td>@rental.Car.Make @rental.Car.Model</td>
-                <td>@rental.Customer.Name</td>
-                <td>@rental.StartDate.ToShortDateString()</td>
-                <td>@rental.EndDate.ToShortDateString()</td>
-                <td>@rental.TotalCosts</td>
-            </tr>
-        }
-    </tbody>
-</table>
+@{
+    ViewData["Title"] = "Rental Report";
+}
+
+<section class="dashboard-page">
+    <div class="container">
+        <div class="page-hero" data-animate="section-heading">
+            <div>
+                <span class="section-kicker">Reports</span>
+                <h1>Rental performance report.</h1>
+                <p>Review booking timelines, linked vehicles, customers, and total cost in one dashboard report.</p>
+            </div>
+        </div>
+
+        <div class="report-card glass-card" data-animate="report-shell">
+            <div class="report-highlight">
+                <i class="fas fa-chart-line"></i>
+                @Model.Count() rentals in this report
+            </div>
+            <h2>Rental Activity</h2>
+            <p>This view surfaces the core booking data your team usually reaches for first.</p>
+
+            <div class="table-shell">
+                <table class="table data-table">
+                    <thead>
+                        <tr>
+                            <th>Rental ID</th>
+                            <th>Car</th>
+                            <th>Customer</th>
+                            <th>Start</th>
+                            <th>End</th>
+                            <th>Total Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var rental in Model)
+                    {
+                        <tr>
+                            <td>@rental.RentalId</td>
+                            <td>@($"{rental.Car?.Make ?? "N/A"} {rental.Car?.Model ?? string.Empty}".Trim())</td>
+                            <td>@(rental.Customer?.Name ?? "N/A")</td>
+                            <td>@rental.StartDate.ToString("dd MMM yyyy")</td>
+                            <td>@rental.EndDate.ToString("dd MMM yyyy")</td>
+                            <td>@rental.TotalCosts.ToString("C")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

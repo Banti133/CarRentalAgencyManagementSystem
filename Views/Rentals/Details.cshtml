@@ -1,54 +1,46 @@
-﻿@model CarRentalAgencyManagementSystem.Models.Rental
+@model CarRentalAgencyManagementSystem.Models.Rental
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Rental Details";
+    var statusText = string.IsNullOrWhiteSpace(Model.Status) ? "Pending" : Model.Status;
+    var isActive = !statusText.Equals("Cancelled", StringComparison.OrdinalIgnoreCase) &&
+                   !statusText.Equals("Closed", StringComparison.OrdinalIgnoreCase);
 }
 
-<h1>Details</h1>
+<section class="dashboard-page">
+    <div class="container">
+        <div class="page-hero" data-animate="section-heading">
+            <div>
+                <span class="section-kicker">Rentals</span>
+                <h1>Review booking details.</h1>
+                <p>See timing, cost, status, and linked entities in one cleaner detail view.</p>
+            </div>
+        </div>
 
-<div>
-    <h4>Rental</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.StartDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.StartDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.EndDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.EndDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TotalCosts)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TotalCosts)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Status)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Status)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Car)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Car.CarId)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Customer)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Customer.CustomerId)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.RentalId">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+        <div class="details-shell">
+            <div class="detail-panel glass-card" data-animate="report-shell">
+                <h2>Rental #@Model.RentalId</h2>
+                <div class="detail-list">
+                    <div class="detail-row"><span class="detail-label">Start Date</span><span class="detail-value">@Model.StartDate.ToString("dd MMM yyyy")</span></div>
+                    <div class="detail-row"><span class="detail-label">End Date</span><span class="detail-value">@Model.EndDate.ToString("dd MMM yyyy")</span></div>
+                    <div class="detail-row"><span class="detail-label">Total Cost</span><span class="detail-value">@Model.TotalCosts.ToString("C")</span></div>
+                    <div class="detail-row">
+                        <span class="detail-label">Status</span>
+                        <span class="detail-value"><span class="status-badge @(isActive ? "active" : "inactive")">@statusText</span></span>
+                    </div>
+                    <div class="detail-row"><span class="detail-label">Vehicle</span><span class="detail-value">@($"{Model.Car?.Make ?? "N/A"} {Model.Car?.Model ?? string.Empty}".Trim())</span></div>
+                    <div class="detail-row"><span class="detail-label">Customer</span><span class="detail-value">@(Model.Customer?.Name ?? "N/A")</span></div>
+                </div>
+            </div>
+
+            <aside class="info-panel glass-card" data-animate="report-shell">
+                <h3>Quick actions</h3>
+                <p>Use the shortcuts below to continue managing this booking.</p>
+                <div class="form-actions">
+                    <a asp-action="Edit" asp-route-id="@Model.RentalId" class="btn btn-brand">Edit Rental</a>
+                    <a asp-action="Index" class="btn btn-outline-soft">Back to Rentals</a>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>

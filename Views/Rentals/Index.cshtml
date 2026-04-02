@@ -1,69 +1,80 @@
-﻿@model IEnumerable<CarRentalAgencyManagementSystem.Models.Rental>
+@model IEnumerable<CarRentalAgencyManagementSystem.Models.Rental>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Rentals";
 }
 
-<h1>Index</h1>
+<section class="dashboard-page">
+    <div class="container">
+        <div class="page-hero" data-animate="section-heading">
+            <div>
+                <span class="section-kicker">Rentals</span>
+                <h1>Track active bookings and keep every handoff visible.</h1>
+                <p>Monitor dates, vehicle assignments, customer names, and rental status in one place.</p>
+            </div>
+            <div class="page-actions">
+                <a asp-action="Create" class="btn btn-brand">Create Rental</a>
+            </div>
+        </div>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Create New</a>
-</p>
-<table class="table table-dark table-striped">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.StartDate)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.EndDate)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TotalCosts)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Status)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Car)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Customer)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.StartDate)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.EndDate)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.TotalCosts)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Status)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Car.Make)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Customer.Name)
-            </td>
-                <td>
-                    <a asp-action="Edit" class="btn btn-primary" asp-route-id="@item.RentalId">Edit</a> |
-                    <a asp-action="Details" class="btn btn-success" asp-route-id="@item.RentalId">Details</a> |
-                    <a asp-action="Delete" class="btn btn-danger" asp-route-id="@item.RentalId">Delete</a> |
-                    @* <a asp-action="CheckIn" asp-route-id="@item.RentalId">Check-In</a> |
-                    <a asp-action="CheckOut" asp-route-id="@item.RentalId">Check-Out</a> |
-                    <a asp-action="Payment" asp-route-id="@item.RentalId">Payment</a> *@
-                </td>
+        <div class="page-panel glass-card" data-animate="report-shell">
+            <div class="panel-toolbar">
+                <div>
+                    <h2>Rental Activity</h2>
+                    <p>@Model.Count() rental records available in the system.</p>
+                </div>
+            </div>
 
-        </tr>
-}
-    </tbody>
-</table>
+            <div class="table-shell">
+                <table class="table data-table">
+                    <thead>
+                        <tr>
+                            <th>Schedule</th>
+                            <th>Total Cost</th>
+                            <th>Status</th>
+                            <th>Vehicle</th>
+                            <th>Customer</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in Model)
+                    {
+                        var statusText = string.IsNullOrWhiteSpace(item.Status) ? "Pending" : item.Status;
+                        var isActive = !statusText.Equals("Cancelled", StringComparison.OrdinalIgnoreCase) &&
+                                       !statusText.Equals("Closed", StringComparison.OrdinalIgnoreCase);
+                        <tr>
+                            <td>
+                                <strong>@item.StartDate.ToString("dd MMM yyyy")</strong><br />
+                                <span class="text-muted">to @item.EndDate.ToString("dd MMM yyyy")</span>
+                            </td>
+                            <td>@item.TotalCosts.ToString("C")</td>
+                            <td>
+                                <span class="status-badge @(isActive ? "active" : "inactive")">@statusText</span>
+                            </td>
+                            <td>@(item.Car?.Make ?? "N/A")</td>
+                            <td>@(item.Customer?.Name ?? "N/A")</td>
+                            <td>
+                                <div class="action-group">
+                                    <a asp-action="Edit" asp-route-id="@item.RentalId" class="btn-action">
+                                        <i class="fas fa-pen"></i>
+                                        Edit
+                                    </a>
+                                    <a asp-action="Details" asp-route-id="@item.RentalId" class="btn-action">
+                                        <i class="fas fa-eye"></i>
+                                        Details
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@item.RentalId" class="btn-action btn-action-danger">
+                                        <i class="fas fa-trash"></i>
+                                        Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

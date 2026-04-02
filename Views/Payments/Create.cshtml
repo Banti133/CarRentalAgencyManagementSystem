@@ -1,50 +1,82 @@
-﻿@model CarRentalAgencyManagementSystem.Models.Payment
+@model CarRentalAgencyManagementSystem.Models.Payment
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Add Payment";
 }
 
-<h1>Create</h1>
+<section class="dashboard-page">
+    <div class="container">
+        <div class="page-hero" data-animate="section-heading">
+            <div>
+                <span class="section-kicker">Payments</span>
+                <h1>Record a new payment.</h1>
+                <p>Attach the payment to a rental and capture the transaction details cleanly.</p>
+            </div>
+        </div>
 
-<h4>Payment</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="RentalId" class="control-label"></label>
-                <select asp-for="RentalId" class ="form-control" asp-items="ViewBag.RentalId"></select>
+        <div class="form-shell">
+            <div class="form-panel glass-card" data-animate="report-shell">
+                <h2>Payment Details</h2>
+                <p>Use a simple, structured form so reconciliation stays easy later.</p>
+
+                <form asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label asp-for="RentalId"></label>
+                            <select asp-for="RentalId" class="form-select" asp-items="ViewBag.RentalId"></select>
+                            <span asp-validation-for="RentalId" class="text-danger"></span>
+                        </div>
+                        <div class="form-field">
+                            <label asp-for="Amount"></label>
+                            <input asp-for="Amount" class="form-control" />
+                            <span asp-validation-for="Amount" class="text-danger"></span>
+                        </div>
+                        <div class="form-field">
+                            <label asp-for="PaymentDate"></label>
+                            <input asp-for="PaymentDate" class="form-control" />
+                            <span asp-validation-for="PaymentDate" class="text-danger"></span>
+                        </div>
+                        <div class="form-field">
+                            <label asp-for="PaymentMethod"></label>
+                            <select asp-for="PaymentMethod" class="form-select">
+                                <option value="Cash">Cash</option>
+                                <option value="Credit Card">Credit Card</option>
+                                <option value="UPI">UPI</option>
+                            </select>
+                            <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <input type="submit" value="Create Payment" class="btn btn-brand" />
+                        <a asp-action="Index" class="btn btn-outline-soft">Back to Payments</a>
+                    </div>
+                </form>
             </div>
-            <div class="form-group">
-                <label asp-for="Amount" class="control-label"></label>
-                <input asp-for="Amount" class="form-control" />
-                <span asp-validation-for="Amount" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="PaymentDate" class="control-label"></label>
-                <input asp-for="PaymentDate" class="form-control" />
-                <span asp-validation-for="PaymentDate" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="PaymentMethod" class="control-label"></label>
-                <select asp-for="PaymentMethod">
-                    <option value="Cash">Cash</option>
-                    <option value="CreditCard">Credit Card</option>
-                    <option value="UPI">UPI</option>
-                </select>
-                <span asp-validation-for="PaymentMethod" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+
+            <aside class="info-panel glass-card" data-animate="report-shell">
+                <h3>Payment notes</h3>
+                <p>Clear payment records make reconciliation and reporting much easier.</p>
+                <ul class="info-list">
+                    <li>
+                        <strong>Rental match</strong>
+                        Link the payment to the correct booking before saving.
+                    </li>
+                    <li>
+                        <strong>Method clarity</strong>
+                        Use consistent payment method names across the team.
+                    </li>
+                    <li>
+                        <strong>Accurate date</strong>
+                        Record the actual transaction date for reporting integrity.
+                    </li>
+                </ul>
+            </aside>
+        </div>
     </div>
-</div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+</section>
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}

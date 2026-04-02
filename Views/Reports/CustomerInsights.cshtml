@@ -1,27 +1,48 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
-}
 @model IEnumerable<dynamic>
 
-<h2>Top 5 Customers</h2>
-<table class="table table-hover">
-    <thead>
-        <tr>
-            <th>Customer ID</th>
-            <th>Rentals Count</th>
-            <th>Total Spent</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var customer in Model)
-        {
-            <tr>
-                <td>@customer.CustomerId</td>
-                <td>@customer.RentalsCount</td>
-                <td>@customer.TotalSpent</td>
-            </tr>
-        }
-    </tbody>
-</table>
+@{
+    ViewData["Title"] = "Customer Insights";
+}
+
+<section class="dashboard-page">
+    <div class="container">
+        <div class="page-hero" data-animate="section-heading">
+            <div>
+                <span class="section-kicker">Reports</span>
+                <h1>Top customer insights.</h1>
+                <p>See who rents most often and who contributes the highest spend across your customer base.</p>
+            </div>
+        </div>
+
+        <div class="report-card glass-card" data-animate="report-shell">
+            <div class="report-highlight">
+                <i class="fas fa-users-viewfinder"></i>
+                Top 5 customers
+            </div>
+            <h2>Customer Performance</h2>
+            <p>This report gives a quick look at your strongest and most active renter relationships.</p>
+
+            <div class="table-shell">
+                <table class="table data-table">
+                    <thead>
+                        <tr>
+                            <th>Customer ID</th>
+                            <th>Rentals Count</th>
+                            <th>Total Spent</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var customer in Model)
+                    {
+                        <tr>
+                            <td>@customer.CustomerId</td>
+                            <td>@customer.RentalsCount</td>
+                            <td>@(((decimal)customer.TotalSpent).ToString("C"))</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,42 +1,54 @@
-﻿@model CarRentalAgencyManagementSystem.Models.Payment
+@model CarRentalAgencyManagementSystem.Models.Payment
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Payment Details";
 }
 
-<h1>Details</h1>
+<section class="dashboard-page">
+    <div class="container">
+        <div class="page-hero" data-animate="section-heading">
+            <div>
+                <span class="section-kicker">Payments</span>
+                <h1>Review payment information.</h1>
+                <p>See the key transaction values and linked rental record in a cleaner detail layout.</p>
+            </div>
+        </div>
 
-<div>
-    <h4>Payment</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Amount)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Amount)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PaymentDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PaymentDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PaymentMethod)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PaymentMethod)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Rental)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Rental.RentalId)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.PaymentId">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+        <div class="details-shell">
+            <div class="detail-panel glass-card" data-animate="report-shell">
+                <h2>Payment Record</h2>
+                <div class="detail-list">
+                    <div class="detail-row">
+                        <span class="detail-label">Amount</span>
+                        <span class="detail-value">@Model.Amount.ToString("C")</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Payment Date</span>
+                        <span class="detail-value">@Model.PaymentDate.ToString("dd MMM yyyy")</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Payment Method</span>
+                        <span class="detail-value">@Model.PaymentMethod</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Payment Status</span>
+                        <span class="detail-value">@(string.IsNullOrWhiteSpace(Model.PaymentStatus) ? "Pending" : Model.PaymentStatus)</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Rental</span>
+                        <span class="detail-value">@(Model.Rental?.RentalId.ToString() ?? "N/A")</span>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="info-panel glass-card" data-animate="report-shell">
+                <h3>Quick actions</h3>
+                <p>Use the shortcuts below to continue working from this record.</p>
+                <div class="form-actions">
+                    <a asp-action="Edit" asp-route-id="@Model.PaymentId" class="btn btn-brand">Edit Payment</a>
+                    <a asp-action="Index" class="btn btn-outline-soft">Back to Payments</a>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>

@@ -9,9 +9,7 @@ namespace CarRentalAgencyManagementSystem.Repositories
     public class CarRepo: ICar
     {
         private readonly ApplicationDbContext _context;
-        public CarRepo()
-        {
-        }
+
         public CarRepo(ApplicationDbContext context)
         {
             _context = context;
@@ -52,6 +50,15 @@ namespace CarRentalAgencyManagementSystem.Repositories
                 await _context.SaveChangesAsync();
             }
         }
-        
+
+        public async Task<IEnumerable<Car>> GetAllWithIncludesAsync()
+        {
+            return await _context.Cars.ToListAsync(); // No nav props on Car
+        }
+
+        public async Task<Car?> GetByIdWithIncludesAsync(int id)
+        {
+            return await _context.Cars.FindAsync(id);
+        }
     }
 }

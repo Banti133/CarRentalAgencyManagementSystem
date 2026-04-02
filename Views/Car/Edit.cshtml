@@ -1,58 +1,90 @@
-﻿@model CarRentalAgencyManagementSystem.Models.Car
+@model CarRentalAgencyManagementSystem.Models.Car
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Edit Vehicle";
 }
 
-<h1>Edit</h1>
+<section class="dashboard-page">
+    <div class="container">
+        <div class="page-hero" data-animate="section-heading">
+            <div>
+                <span class="section-kicker">Fleet</span>
+                <h1>Update vehicle information.</h1>
+                <p>Adjust pricing, status, and registration details without leaving the dashboard flow.</p>
+            </div>
+        </div>
 
-<h4>Car</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="CarId" />
-            <div class="form-group">
-                <label asp-for="Make" class="control-label"></label>
-                <input asp-for="Make" class="form-control" />
-                <span asp-validation-for="Make" class="text-danger"></span>
+        <div class="form-shell">
+            <div class="form-panel glass-card" data-animate="report-shell">
+                <h2>Edit Vehicle</h2>
+                <p>Keep inventory details current so availability and pricing remain accurate.</p>
+
+                <form asp-action="Edit">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <input type="hidden" asp-for="CarId" />
+
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label asp-for="Make"></label>
+                            <input asp-for="Make" class="form-control" />
+                            <span asp-validation-for="Make" class="text-danger"></span>
+                        </div>
+                        <div class="form-field">
+                            <label asp-for="Model"></label>
+                            <input asp-for="Model" class="form-control" />
+                            <span asp-validation-for="Model" class="text-danger"></span>
+                        </div>
+                        <div class="form-field">
+                            <label asp-for="Year"></label>
+                            <input asp-for="Year" class="form-control" />
+                            <span asp-validation-for="Year" class="text-danger"></span>
+                        </div>
+                        <div class="form-field">
+                            <label asp-for="DailyRate"></label>
+                            <input asp-for="DailyRate" class="form-control" />
+                            <span asp-validation-for="DailyRate" class="text-danger"></span>
+                        </div>
+                        <div class="form-field form-field-full">
+                            <label asp-for="LicensePlate"></label>
+                            <input asp-for="LicensePlate" class="form-control" />
+                            <span asp-validation-for="LicensePlate" class="text-danger"></span>
+                        </div>
+                        <div class="form-field form-field-full">
+                            <div class="form-check-modern">
+                                <input class="form-check-input" asp-for="IsAvailable" />
+                                <label asp-for="IsAvailable"></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <input type="submit" value="Save Changes" class="btn btn-brand" />
+                        <a asp-action="Index" class="btn btn-outline-soft">Back to Fleet</a>
+                    </div>
+                </form>
             </div>
-            <div class="form-group">
-                <label asp-for="Model" class="control-label"></label>
-                <input asp-for="Model" class="form-control" />
-                <span asp-validation-for="Model" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Year" class="control-label"></label>
-                <input asp-for="Year" class="form-control" />
-                <span asp-validation-for="Year" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="LicensePlate" class="control-label"></label>
-                <input asp-for="LicensePlate" class="form-control" />
-                <span asp-validation-for="LicensePlate" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="DailyRate" class="control-label"></label>
-                <input asp-for="DailyRate" class="form-control" />
-                <span asp-validation-for="DailyRate" class="text-danger"></span>
-            </div>
-            <div class="form-group form-check">
-                <label class="form-check-label">
-                    <input class="form-check-input" asp-for="IsAvailable" /> @Html.DisplayNameFor(model => model.IsAvailable)
-                </label>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
+
+            <aside class="info-panel glass-card" data-animate="report-shell">
+                <h3>Editing guidance</h3>
+                <p>Small data fixes here help the rest of the system stay clean.</p>
+                <ul class="info-list">
+                    <li>
+                        <strong>Rate changes</strong>
+                        Update the daily price here before creating new bookings.
+                    </li>
+                    <li>
+                        <strong>Plate accuracy</strong>
+                        Registration details should always match the live vehicle.
+                    </li>
+                    <li>
+                        <strong>Status changes</strong>
+                        Turn off availability when the car should not appear rentable.
+                    </li>
+                </ul>
+            </aside>
+        </div>
     </div>
-</div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+</section>
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}

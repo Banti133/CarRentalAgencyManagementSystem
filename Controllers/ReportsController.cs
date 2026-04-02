@@ -4,26 +4,28 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using CarRentalAgencyManagementSystem.Data;
+using CarRentalAgencyManagementSystem.Models;
+using CarRentalAgencyManagementSystem.Repositories;
 
 namespace CarRentalAgencyManagementSystem.Controllers
 {
     public class ReportsController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IRental _rentalRepo;
+        private readonly IPayment _paymentRepo;
+        private readonly ApplicationDbContext _context; // Keep for complex LINQ groupbys
 
-        public ReportsController(ApplicationDbContext context)
+        public ReportsController(IRental rentalRepo, IPayment paymentRepo, ApplicationDbContext context)
         {
+            _rentalRepo = rentalRepo;
+            _paymentRepo = paymentRepo;
             _context = context;
         }
 
         // Rental Summary Report
         public async Task<IActionResult> RentalReport()
         {
-            var rentals = await _context.Rentals
-                .Include(r => r.Car)
-                .Include(r => r.Customer)
-                .ToListAsync();
-
+            var rentals = await _rentalRepo.GetAllWithIncludesAsync();
             return View(rentals);
         }
 

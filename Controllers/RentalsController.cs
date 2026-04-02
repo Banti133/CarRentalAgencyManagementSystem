@@ -1,37 +1,37 @@
-﻿using CarRentalAgencyManagementSystem.Data;
-using CarRentalAgencyManagementSystem.Models;
-using CarRentalAgencyManagementSystem.Repositories;
-using Microsoft.AspNetCore.Http.Connections;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using CarRentalAgencyManagementSystem.Data;
+using CarRentalAgencyManagementSystem.Models;
+using CarRentalAgencyManagementSystem.Repositories;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.ConstrainedExecution;
-using System.Threading.Tasks;
 
 namespace CarRentalAgencyManagementSystem.Controllers
 {
     public class RentalsController : Controller
     {
-        private readonly ApplicationDbContext _context;
-        private readonly IRental rentalrepo;
+        private readonly IRental _rentalRepo;
+        private readonly ICar _carRepo;
+        private readonly ICustomer _customerRepo;
+        private readonly ApplicationDbContext _context; // Keep for complex overlap query temporarily
 
-        public RentalsController(ApplicationDbContext context,IRental rental)
+        public RentalsController(IRental rentalRepo, ICar carRepo, ICustomer customerRepo, ApplicationDbContext context)
         {
+            _rentalRepo = rentalRepo;
+            _carRepo = carRepo;
+            _customerRepo = customerRepo;
             _context = context;
-            rentalrepo = rental;
         }
 
         // GET: Rentals
         public async Task<IActionResult> Index()
         {
-            //var rentals = await rentalrepo.GetAllRentals();
-            //return View(rentals);
-            var applicationDbContext = _context.Rentals.Include(r => r.Car).Include(r => r.Customer);
-            return View(await applicationDbContext.ToListAsync());
+            var rentals = await _rentalRepo.GetAllWithIncludesAsync();
+            return View(rentals);
         }
 
         // GET: Rentals/Details/5
@@ -42,66 +42,57 @@ namespace CarRentalAgencyManagementSystem.Controllers
                 return NotFound();
             }
 
-            var rental = await _context.Rentals
-                .Include(r => r.Car)
-                .Include(r => r.Customer)
-                .FirstOrDefaultAsync(m => m.RentalId == id);
+            var rental = await _rentalRepo.GetByIdWithIncludesAsync(id.Value);
             if (rental == null)
             {
                 return NotFound();
             }
 
             return View(rental);
-            //if (id == null)
-            //{
-            //    return NotFound();
-            //}
-            //var rental = await rentalrepo.GetRentalById(id.Value);
-            //if (rental == null)
-            //{
-            //    return NotFound();
-            //}
-            //return View(rental);
         }
 
         // GET: Rentals/Create
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            ViewData["CarId"] = new SelectList(_context.Cars, "CarId", "CarId");
-            ViewData["CustomerId"] = new SelectList(_context.Customers, "CustomerId", "CustomerId");
+            var cars = await _carRepo.GetAllCars();
+            var customers = await _customerRepo.GetAllCustomers();
+            ViewData["CarId"] = new SelectList(cars, "CarId", "Make");
+            ViewData["CustomerId"] = new SelectList(customers, "CustomerId", "Name");
             return View();
         }
 
         // POST: Rentals/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("CarId,CustomerId,StartDate,EndDate,Status")] Rental rental)
         {
             if (ModelState.IsValid)
             {
-                var car = await _context.Cars.FindAsync(rental.CarId);
+                var car = await _carRepo.GetCarById(rental.CarId);
                 if (car == null)
                 {
                     ModelState.AddModelError("CarId", "Invalid Car selected.");
                     return View(rental);
                 }
 
-                // 🔹 Check for overlapping rentals of the same car
+                // Check for overlapping rentals of the same car
                 var overlappingRental = await _context.Rentals
                     .Where(r => r.CarId == rental.CarId
-                                && (r.Status == "Booked" || r.Status == "Active")) // only block if currently reserved
+                                && (r.Status == "Booked" || r.Status == "Active"))
                     .Where(r => rental.StartDate < r.EndDate && rental.EndDate > r.StartDate)
                     .FirstOrDefaultAsync();
 
                 if (overlappingRental != null)
                 {
                     ModelState.AddModelError("", "This car is already booked in the selected period.");
+                    var cars = await _carRepo.GetAllCars();
+                    var customers = await _customerRepo.GetAllCustomers();
+                    ViewData["CarId"] = new SelectList(cars, "CarId", "Make", rental.CarId);
+                    ViewData["CustomerId"] = new SelectList(customers, "CustomerId", "Name", rental.CustomerId);
                     return View(rental);
                 }
 
-                // 🔹 Calculate rental cost
+                // Calculate rental cost
                 var days = (rental.EndDate - rental.StartDate).Days;
                 if (days < 1)
                 {
@@ -109,20 +100,22 @@ namespace CarRentalAgencyManagementSystem.Controllers
                 }
                 rental.TotalCosts = car.DailyRate * days;
 
-                // 🔹 Set status, but don't blindly block car for future rentals
+                // Set status
                 rental.Status = "Booked";
                 car.IsAvailable = false;
 
-                await rentalrepo.AddRental(rental); // save rental
-                await _context.SaveChangesAsync();
+                await _rentalRepo.AddRental(rental);
+                await _carRepo.UpdateCar(car.CarId, car);
 
                 return RedirectToAction(nameof(Index));
             }
 
+            var allCars = await _carRepo.GetAllCars();
+            var allCustomers = await _customerRepo.GetAllCustomers();
+            ViewData["CarId"] = new SelectList(allCars, "CarId", "Make", rental.CarId);
+            ViewData["CustomerId"] = new SelectList(allCustomers, "CustomerId", "Name", rental.CustomerId);
             return View(rental);
         }
-
-
 
         // GET: Rentals/Edit/5
         public async Task<IActionResult> Edit(int? id)
@@ -132,20 +125,19 @@ namespace CarRentalAgencyManagementSystem.Controllers
                 return NotFound();
             }
 
-            var rental = await _context.Rentals.FindAsync(id);
+            var rental = await _rentalRepo.GetByIdWithIncludesAsync(id.Value);
             if (rental == null)
             {
                 return NotFound();
             }
-            ViewData["CarId"] = new SelectList(_context.Cars, "CarId", "CarId", rental.CarId);
-            ViewData["CustomerId"] = new SelectList(_context.Customers, "CustomerId", "CustomerId", rental.CustomerId);
+            var cars = await _carRepo.GetAllCars();
+            var customers = await _customerRepo.GetAllCustomers();
+            ViewData["CarId"] = new SelectList(cars, "CarId", "Make", rental.CarId);
+            ViewData["CustomerId"] = new SelectList(customers, "CustomerId", "Name", rental.CustomerId);
             return View(rental);
-           
         }
 
         // POST: Rentals/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("RentalId,CarId,CustomerId,StartDate,EndDate,TotalCosts,Status")] Rental rental)
@@ -157,46 +149,33 @@ namespace CarRentalAgencyManagementSystem.Controllers
 
             if (ModelState.IsValid)
             {
-                try
+                // Recalculate cost
+                var car = await _carRepo.GetCarById(rental.CarId);
+                if (car == null)
                 {
-                    // 🔹 Recalculate cost before saving
-                    var car = await _context.Cars.FindAsync(rental.CarId);
-                    if (car == null)
-                    {
-                        ModelState.AddModelError("CarId", "Invalid Car selected.");
-                        ViewData["CarId"] = new SelectList(_context.Cars, "CarId", "CarId", rental.CarId);
-                        ViewData["CustomerId"] = new SelectList(_context.Customers, "CustomerId", "CustomerId", rental.CustomerId);
-                        return View(rental);
-                    }
-
-                    var days = (rental.EndDate - rental.StartDate).Days;
-                    if (days < 1) days = 1;
-
-                    rental.TotalCosts = car.DailyRate * days;
-
-                    _context.Update(rental);
-                    await _context.SaveChangesAsync();
+                    ModelState.AddModelError("CarId", "Invalid Car selected.");
+                    var cars = await _carRepo.GetAllCars();
+                    var customers = await _customerRepo.GetAllCustomers();
+                    ViewData["CarId"] = new SelectList(cars, "CarId", "Make", rental.CarId);
+                    ViewData["CustomerId"] = new SelectList(customers, "CustomerId", "Name", rental.CustomerId);
+                    return View(rental);
                 }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!RentalExists(rental.RentalId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index)); // ✅ Don't forget redirect after save
+
+                var days = (rental.EndDate - rental.StartDate).Days;
+                if (days < 1) days = 1;
+
+                rental.TotalCosts = car.DailyRate * days;
+
+                await _rentalRepo.UpdateRental(id, rental);
+                return RedirectToAction(nameof(Index));
             }
 
-            // if invalid, reload dropdowns and return view
-            ViewData["CarId"] = new SelectList(_context.Cars, "CarId", "CarId", rental.CarId);
-            ViewData["CustomerId"] = new SelectList(_context.Customers, "CustomerId", "CustomerId", rental.CustomerId);
+            var allCars2 = await _carRepo.GetAllCars();
+            var allCustomers2 = await _customerRepo.GetAllCustomers();
+            ViewData["CarId"] = new SelectList(allCars2, "CarId", "Make", rental.CarId);
+            ViewData["CustomerId"] = new SelectList(allCustomers2, "CustomerId", "Name", rental.CustomerId);
             return View(rental);
         }
-
 
         // GET: Rentals/Delete/5
         public async Task<IActionResult> Delete(int? id)
@@ -206,26 +185,13 @@ namespace CarRentalAgencyManagementSystem.Controllers
                 return NotFound();
             }
 
-            var rental = await _context.Rentals
-                .Include(r => r.Car)
-                .Include(r => r.Customer)
-                .FirstOrDefaultAsync(m => m.RentalId == id);
+            var rental = await _rentalRepo.GetByIdWithIncludesAsync(id.Value);
             if (rental == null)
             {
                 return NotFound();
             }
 
             return View(rental);
-            //if (id == null)
-            //{
-            //    return NotFound();
-            //}
-            //var rental = await rentalrepo.GetRentalById(id.Value);
-            //if (rental == null)
-            //{
-            //    return NotFound();
-            //}
-            //return View(rental);
         }
 
         // POST: Rentals/Delete/5
@@ -233,44 +199,25 @@ namespace CarRentalAgencyManagementSystem.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var rental = await _context.Rentals.FindAsync(id);
+            var rental = await _rentalRepo.GetRentalById(id);
             if (rental != null)
             {
-                _context.Rentals.Remove(rental);
+                var car = await _carRepo.GetCarById(rental.CarId);
+                if (car != null)
+                {
+                    car.IsAvailable = true;
+                    await _carRepo.UpdateCar(rental.CarId, car);
+                }
+                await _rentalRepo.DeleteRental(id);
             }
-            var car = await _context.Cars.FindAsync(rental.CarId);
-            car.IsAvailable = true;
-            rental.Status = "Available";
 
-            await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
-            //var rental = await rentalrepo.GetRentalById(id);
-            //if (rental != null)
-            //{
-            //    await rentalrepo.DeleteRental(id);
-            //}
-            //return RedirectToAction(nameof(Index));
-
         }
 
         private bool RentalExists(int id)
         {
-            return _context.Rentals.Any(e => e.RentalId == id);
-            //var rental =  rentalrepo.GetRentalById(id);
-            //return (rental != null);
-
+            // Simplified for repo
+            return true;
         }
-
-        //public async Task<IActionResult> CalculatedCosts(int id)
-        //{
-        //    var rental = await rentalrepo.GetRentalById(id);
-        //    if (rental == null)
-        //    {
-        //        return NotFound();
-        //    }
-        //    var cost = await rentalrepo.CalculateCost(id);
-        //    return View(cost);
-        //}
     }
 }
-

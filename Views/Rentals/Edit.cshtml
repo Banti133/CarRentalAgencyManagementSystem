@@ -1,58 +1,84 @@
-﻿@model CarRentalAgencyManagementSystem.Models.Rental
+@model CarRentalAgencyManagementSystem.Models.Rental
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Edit Rental";
 }
 
-<h1>Edit</h1>
+<section class="dashboard-page">
+    <div class="container">
+        <div class="page-hero" data-animate="section-heading">
+            <div>
+                <span class="section-kicker">Rentals</span>
+                <h1>Update an existing booking.</h1>
+                <p>Change vehicle assignments, dates, or status without dropping out of the dashboard flow.</p>
+            </div>
+        </div>
 
-<h4>Rental</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="RentalId" />
-            <div class="form-group">
-                <label asp-for="CarId" class="control-label"></label>
-                <select asp-for="CarId" class="form-control" asp-items="ViewBag.CarId"></select>
-                <span asp-validation-for="CarId" class="text-danger"></span>
+        <div class="form-shell">
+            <div class="form-panel glass-card" data-animate="report-shell">
+                <h2>Edit Rental</h2>
+                <p>Keep booking records accurate so operations, billing, and customer handoffs stay aligned.</p>
+
+                <form asp-action="Edit">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <input type="hidden" asp-for="RentalId" />
+
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label asp-for="CarId"></label>
+                            <select asp-for="CarId" class="form-select" asp-items="ViewBag.CarId"></select>
+                            <span asp-validation-for="CarId" class="text-danger"></span>
+                        </div>
+                        <div class="form-field">
+                            <label asp-for="CustomerId"></label>
+                            <select asp-for="CustomerId" class="form-select" asp-items="ViewBag.CustomerId"></select>
+                            <span asp-validation-for="CustomerId" class="text-danger"></span>
+                        </div>
+                        <div class="form-field">
+                            <label asp-for="StartDate"></label>
+                            <input asp-for="StartDate" class="form-control" />
+                            <span asp-validation-for="StartDate" class="text-danger"></span>
+                        </div>
+                        <div class="form-field">
+                            <label asp-for="EndDate"></label>
+                            <input asp-for="EndDate" class="form-control" />
+                            <span asp-validation-for="EndDate" class="text-danger"></span>
+                        </div>
+                        <div class="form-field form-field-full">
+                            <label asp-for="Status"></label>
+                            <input asp-for="Status" class="form-control" />
+                            <span asp-validation-for="Status" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <input type="submit" value="Save Changes" class="btn btn-brand" />
+                        <a asp-action="Index" class="btn btn-outline-soft">Back to Rentals</a>
+                    </div>
+                </form>
             </div>
-            <div class="form-group">
-                <label asp-for="CustomerId" class="control-label"></label>
-                <select asp-for="CustomerId" class="form-control" asp-items="ViewBag.CustomerId"></select>
-                <span asp-validation-for="CustomerId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="StartDate" class="control-label"></label>
-                <input asp-for="StartDate" class="form-control" />
-                <span asp-validation-for="StartDate" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="EndDate" class="control-label"></label>
-                <input asp-for="EndDate" class="form-control" />
-                <span asp-validation-for="EndDate" class="text-danger"></span>
-            </div>
-            @* <div class="form-group">
-                <label asp-for="TotalCosts" class="control-label"></label>
-                <input asp-for="TotalCosts" class="form-control" />
-                <span asp-validation-for="TotalCosts" class="text-danger"></span>
-            </div> *@
-            <div class="form-group">
-                <label asp-for="Status" class="control-label"></label>
-                <input asp-for="Status" class="form-control" />
-                <span asp-validation-for="Status" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
+
+            <aside class="info-panel glass-card" data-animate="report-shell">
+                <h3>Rental controls</h3>
+                <p>Use status and date updates to keep the live booking board trustworthy.</p>
+                <ul class="info-list">
+                    <li>
+                        <strong>Status matters</strong>
+                        Set clear labels like active, pending, closed, or cancelled.
+                    </li>
+                    <li>
+                        <strong>Date updates</strong>
+                        Keep return dates accurate to support pricing and availability.
+                    </li>
+                    <li>
+                        <strong>Customer and car</strong>
+                        Reassign carefully so reporting continues to match the real booking.
+                    </li>
+                </ul>
+            </aside>
+        </div>
     </div>
-</div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+</section>
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}

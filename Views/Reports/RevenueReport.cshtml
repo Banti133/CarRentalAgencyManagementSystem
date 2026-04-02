@@ -1,25 +1,46 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
-}
 @model IEnumerable<dynamic>
 
-<h2>Revenue Report</h2>
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Month</th>
-            <th>Total Revenue</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(item.Month)</td>
-                <td>@item.TotalRevenue</td>
-            </tr>
-        }
-    </tbody>
-</table>
+@{
+    ViewData["Title"] = "Revenue Report";
+}
+
+<section class="dashboard-page">
+    <div class="container">
+        <div class="page-hero" data-animate="section-heading">
+            <div>
+                <span class="section-kicker">Reports</span>
+                <h1>Revenue by month.</h1>
+                <p>Compare monthly revenue trends in a simpler report layout built for quick scanning.</p>
+            </div>
+        </div>
+
+        <div class="report-card glass-card" data-animate="report-shell">
+            <div class="report-highlight">
+                <i class="fas fa-sack-dollar"></i>
+                @Model.Count() monthly entries
+            </div>
+            <h2>Revenue Summary</h2>
+            <p>Use this monthly view to understand how rental income is moving over time.</p>
+
+            <div class="table-shell">
+                <table class="table data-table">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Total Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName((int)item.Month)</td>
+                            <td>@(((decimal)item.TotalRevenue).ToString("C"))</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>

@@ -7,9 +7,7 @@ namespace CarRentalAgencyManagementSystem.Repositories
     public class RentalRepo: IRental
     {
         private readonly ApplicationDbContext _context;
-        public RentalRepo()
-        {
-        }
+
         public RentalRepo(ApplicationDbContext context)
         {
             _context = context;
@@ -51,21 +49,34 @@ namespace CarRentalAgencyManagementSystem.Repositories
                 await _context.SaveChangesAsync();
             }
         }
-        //public async Task<decimal> CalculateCost(int rentalId)
-        //{
-        //    var rental = await _context.Rentals
-        //        .Include(r => r.Car)
-        //        .FirstOrDefaultAsync(r => r.RentalId == rentalId);
-        //    if (rental == null || rental.Car == null)
-        //    {
-        //        throw new Exception("Rental or associated car not found.");
-        //    }
-        //    var daysRented = (rental.EndDate - rental.StartDate).Days;
-        //    if (daysRented <= 0)
-        //    {
-        //        throw new Exception("Invalid rental period.");
-        //    }
-        //    return daysRented * rental.Car.DailyRate;
-        //}
+        public async Task<IEnumerable<Rental>> GetAllWithIncludesAsync()
+        {
+            return await _context.Rentals
+                .Include(r => r.Car)
+                .Include(r => r.Customer)
+                .ToListAsync();
+        }
+
+        public async Task<Rental?> GetByIdWithIncludesAsync(int id)
+        {
+            return await _context.Rentals
+                .Include(r => r.Car)
+                .Include(r => r.Customer)
+                .FirstOrDefaultAsync(r => r.RentalId == id);
+        }
+
+        public async Task<decimal> CalculateCostAsync(int rentalId)
+        {
+            var rental = await _context.Rentals
+                .Include(r => r.Car)
+                .FirstOrDefaultAsync(r => r.RentalId == rentalId);
+            if (rental == null || rental.Car == null)
+            {
+                throw new InvalidOperationException("Rental or car not found.");
+            }
+            var days = (rental.EndDate - rental.StartDate).Days;
+            if (days <= 0) days = 1;
+            return days * rental.Car.DailyRate;
+        }
     }
 }

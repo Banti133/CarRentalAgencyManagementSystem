@@ -6,14 +6,22 @@ namespace CarRentalAgencyManagementSystem.Models
     {
         [Key]
         public int CarId { get; set; }
-        public string Make { get; set; }
-        public string Model { get; set; }
-        public int Year { get; set; }
-        
-        public string LicensePlate { get; set; }
-        public decimal DailyRate { get; set; }
-        public bool IsAvailable { get; set; }
-       
 
+        [Required]
+        public string Make { get; set; } = string.Empty;  // ✅ FIX
+
+        [Required]
+        public string Model { get; set; } = string.Empty; // ✅ FIX
+
+        [Required]
+        public int Year { get; set; }
+
+        [Required]
+        public string LicensePlate { get; set; } = string.Empty; // ✅ FIX
+
+        [Required]
+        public decimal DailyRate { get; set; }
+
+        public bool IsAvailable { get; set; }
     }
 }

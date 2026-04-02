@@ -1,54 +1,47 @@
-﻿@model CarRentalAgencyManagementSystem.Models.Car
+@model CarRentalAgencyManagementSystem.Models.Car
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Vehicle Details";
 }
 
-<h1>Details</h1>
+<section class="dashboard-page">
+    <div class="container">
+        <div class="page-hero" data-animate="section-heading">
+            <div>
+                <span class="section-kicker">Fleet</span>
+                <h1>Review vehicle information.</h1>
+                <p>See the vehicle profile, price, and availability status in one focused detail page.</p>
+            </div>
+        </div>
 
-<div>
-    <h4>Car</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Make)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Make)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Model)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Model)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Year)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Year)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.LicensePlate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.LicensePlate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.DailyRate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.DailyRate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.IsAvailable)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.IsAvailable)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.CarId">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+        <div class="details-shell">
+            <div class="detail-panel glass-card" data-animate="report-shell">
+                <h2>@Model.Make @Model.Model</h2>
+                <div class="detail-list">
+                    <div class="detail-row"><span class="detail-label">Make</span><span class="detail-value">@Model.Make</span></div>
+                    <div class="detail-row"><span class="detail-label">Model</span><span class="detail-value">@Model.Model</span></div>
+                    <div class="detail-row"><span class="detail-label">Year</span><span class="detail-value">@Model.Year</span></div>
+                    <div class="detail-row"><span class="detail-label">License Plate</span><span class="detail-value">@Model.LicensePlate</span></div>
+                    <div class="detail-row"><span class="detail-label">Daily Rate</span><span class="detail-value">@Model.DailyRate.ToString("C")</span></div>
+                    <div class="detail-row">
+                        <span class="detail-label">Availability</span>
+                        <span class="detail-value">
+                            <span class="status-badge @(Model.IsAvailable ? "available" : "unavailable")">
+                                @(Model.IsAvailable ? "Available" : "Unavailable")
+                            </span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="info-panel glass-card" data-animate="report-shell">
+                <h3>Quick actions</h3>
+                <p>Continue managing this vehicle from the shortcuts below.</p>
+                <div class="form-actions">
+                    <a asp-action="Edit" asp-route-id="@Model.CarId" class="btn btn-brand">Edit Vehicle</a>
+                    <a asp-action="Index" class="btn btn-outline-soft">Back to Fleet</a>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>

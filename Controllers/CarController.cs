@@ -4,25 +4,25 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using CarRentalAgencyManagementSystem.Data;
 using CarRentalAgencyManagementSystem.Models;
+using CarRentalAgencyManagementSystem.Repositories;
 
 namespace CarRentalAgencyManagementSystem.Controllers
 {
     public class CarController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly ICar _carRepo;
 
-        public CarController(ApplicationDbContext context)
+        public CarController(ICar carRepo)
         {
-            _context = context;
+            _carRepo = carRepo;
         }
 
         // GET: Car
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Cars.ToListAsync());
+            var cars = await _carRepo.GetAllCars();
+            return View(cars);
         }
 
         // GET: Car/Details/5
@@ -33,8 +33,7 @@ namespace CarRentalAgencyManagementSystem.Controllers
                 return NotFound();
             }
 
-            var car = await _context.Cars
-                .FirstOrDefaultAsync(m => m.CarId == id);
+            var car = await _carRepo.GetCarById(id.Value);
             if (car == null)
             {
                 return NotFound();
@@ -50,16 +49,13 @@ namespace CarRentalAgencyManagementSystem.Controllers
         }
 
         // POST: Car/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("CarId,Make,Model,Year,LicensePlate,DailyRate,IsAvailable")] Car car)
         {
             if (ModelState.IsValid)
             {
-                _context.Add(car);
-                await _context.SaveChangesAsync();
+                await _carRepo.AddCar(car);
                 return RedirectToAction(nameof(Index));
             }
             return View(car);
@@ -73,7 +69,7 @@ namespace CarRentalAgencyManagementSystem.Controllers
                 return NotFound();
             }
 
-            var car = await _context.Cars.FindAsync(id);
+            var car = await _carRepo.GetCarById(id.Value);
             if (car == null)
             {
                 return NotFound();
@@ -82,8 +78,6 @@ namespace CarRentalAgencyManagementSystem.Controllers
         }
 
         // POST: Car/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, [Bind("CarId,Make,Model,Year,LicensePlate,DailyRate,IsAvailable")] Car car)
@@ -95,22 +89,7 @@ namespace CarRentalAgencyManagementSystem.Controllers
 
             if (ModelState.IsValid)
             {
-                try
-                {
-                    _context.Update(car);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!CarExists(car.CarId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
+                await _carRepo.UpdateCar(id, car);
                 return RedirectToAction(nameof(Index));
             }
             return View(car);
@@ -124,8 +103,7 @@ namespace CarRentalAgencyManagementSystem.Controllers
                 return NotFound();
             }
 
-            var car = await _context.Cars
-                .FirstOrDefaultAsync(m => m.CarId == id);
+            var car = await _carRepo.GetCarById(id.Value);
             if (car == null)
             {
                 return NotFound();
@@ -139,19 +117,8 @@ namespace CarRentalAgencyManagementSystem.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var car = await _context.Cars.FindAsync(id);
-            if (car != null)
-            {
-                _context.Cars.Remove(car);
-            }
-
-            await _context.SaveChangesAsync();
+            await _carRepo.DeleteCar(id);
             return RedirectToAction(nameof(Index));
-        }
-
-        private bool CarExists(int id)
-        {
-            return _context.Cars.Any(e => e.CarId == id);
         }
     }
 }

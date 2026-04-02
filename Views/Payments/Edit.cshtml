@@ -1,48 +1,79 @@
-﻿@model CarRentalAgencyManagementSystem.Models.Payment
+@model CarRentalAgencyManagementSystem.Models.Payment
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Edit Payment";
 }
 
-<h1>Edit</h1>
+<section class="dashboard-page">
+    <div class="container">
+        <div class="page-hero" data-animate="section-heading">
+            <div>
+                <span class="section-kicker">Payments</span>
+                <h1>Update payment details.</h1>
+                <p>Edit linked rental information, amounts, and method details without leaving the dashboard flow.</p>
+            </div>
+        </div>
 
-<h4>Payment</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="PaymentId" />
-            <div class="form-group">
-                <label asp-for="RentalId" class="control-label"></label>
-                <select asp-for="RentalId" class="form-control" asp-items="ViewBag.RentalId"></select>
-                <span asp-validation-for="RentalId" class="text-danger"></span>
+        <div class="form-shell">
+            <div class="form-panel glass-card" data-animate="report-shell">
+                <h2>Edit Payment</h2>
+                <p>Keep payment records accurate so your books and reporting remain trustworthy.</p>
+
+                <form asp-action="Edit">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <input type="hidden" asp-for="PaymentId" />
+
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label asp-for="RentalId"></label>
+                            <select asp-for="RentalId" class="form-select" asp-items="ViewBag.RentalId"></select>
+                            <span asp-validation-for="RentalId" class="text-danger"></span>
+                        </div>
+                        <div class="form-field">
+                            <label asp-for="Amount"></label>
+                            <input asp-for="Amount" class="form-control" />
+                            <span asp-validation-for="Amount" class="text-danger"></span>
+                        </div>
+                        <div class="form-field">
+                            <label asp-for="PaymentDate"></label>
+                            <input asp-for="PaymentDate" class="form-control" />
+                            <span asp-validation-for="PaymentDate" class="text-danger"></span>
+                        </div>
+                        <div class="form-field">
+                            <label asp-for="PaymentMethod"></label>
+                            <input asp-for="PaymentMethod" class="form-control" />
+                            <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <input type="submit" value="Save Changes" class="btn btn-brand" />
+                        <a asp-action="Index" class="btn btn-outline-soft">Back to Payments</a>
+                    </div>
+                </form>
             </div>
-            <div class="form-group">
-                <label asp-for="Amount" class="control-label"></label>
-                <input asp-for="Amount" class="form-control" />
-                <span asp-validation-for="Amount" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="PaymentDate" class="control-label"></label>
-                <input asp-for="PaymentDate" class="form-control" />
-                <span asp-validation-for="PaymentDate" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="PaymentMethod" class="control-label"></label>
-                <input asp-for="PaymentMethod" class="form-control" />
-                <span asp-validation-for="PaymentMethod" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
+
+            <aside class="info-panel glass-card" data-animate="report-shell">
+                <h3>Editing guidance</h3>
+                <p>Only small corrections here can prevent a lot of confusion later.</p>
+                <ul class="info-list">
+                    <li>
+                        <strong>Amount accuracy</strong>
+                        Double-check totals before saving edited values.
+                    </li>
+                    <li>
+                        <strong>Method naming</strong>
+                        Keep payment method labels consistent with your reporting expectations.
+                    </li>
+                    <li>
+                        <strong>Rental link</strong>
+                        Reassign the payment carefully if it belonged to the wrong booking.
+                    </li>
+                </ul>
+            </aside>
+        </div>
     </div>
-</div>
-
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+</section>
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}

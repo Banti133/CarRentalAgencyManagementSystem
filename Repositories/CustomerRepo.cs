@@ -9,9 +9,7 @@ namespace CarRentalAgencyManagementSystem.Repositories
     public class CustomerRepo: ICustomer
     {
         private readonly ApplicationDbContext _context;
-        public CustomerRepo()
-        {
-        }
+
         public CustomerRepo(ApplicationDbContext context)
         {
             _context = context;
@@ -50,6 +48,16 @@ namespace CarRentalAgencyManagementSystem.Repositories
                 _context.Customers.Remove(customer);
                 await _context.SaveChangesAsync();
             }
+        }
+
+        public async Task<IEnumerable<Customer>> GetAllWithIncludesAsync()
+        {
+            return await _context.Customers.ToListAsync(); // Add .Include(r => r.Rentals) if needed
+        }
+
+        public async Task<Customer?> GetByIdWithIncludesAsync(int id)
+        {
+            return await _context.Customers.FindAsync(id);
         }
     }
 }
